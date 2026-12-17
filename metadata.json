@@ -1,0 +1,6 @@
+{
+  "name": "Dompetku",
+  "description": "Aplikasi pencatatan keuangan pribadi modern yang dioptimalkan untuk PWA dan aplikasi native.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

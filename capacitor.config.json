@@ -1,0 +1,12 @@
+{
+  "appId": "com.ardyrizky.dompetku",
+  "appName": "Dompetku",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0b1220",
+    "allowMixedContent": false
+  }
+}

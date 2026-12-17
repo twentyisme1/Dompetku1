@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><script>(function(){var K='aiff-stale-reload',W=0;function again(){if(window.__aiffChatBusy&&W<60){W++;setTimeout(again,2000);return}try{var t=+sessionStorage.getItem(K)||0;if(Date.now()-t<60000)return;sessionStorage.setItem(K,String(Date.now()))}catch(e){return}location.reload()}function gone(u){if(!/\/_astro\//.test(u||''))return;fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){if(r.status===404)again()},function(){})}addEventListener('error',function(e){var t=e.target;if(t&&(t.tagName==='LINK'||t.tagName==='SCRIPT'))gone(t.href||t.src)},true);addEventListener('vite:preloadError',function(e){var m=String(e.payload&&e.payload.message||'');var u=m.match(/https?:\/\/\S+/);if(u)gone(u[0])});addEventListener('unhandledrejection',function(e){var m=String(e.reason&&e.reason.message||e.reason||'');if(/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(m)){var u=m.match(/https?:\/\/\S+/);if(u)gone(u[0])}})})();</script><script src="/page-pass.js?v=12" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dompetku — Catat Keuangan Modern</title>
+<script src="https://cdn.tailwindcss.com/3.4.5"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{colors:{em:'#10b981',em2:'#059669',gold:'#fbbf24',gold2:'#f59e0b',ink:'#0b1220'},fontFamily:{sans:['system-ui','-apple-system','Segoe UI','Roboto','sans-serif']}}}}
+</script>
+<style>
+  html,body{-webkit-tap-highlight-color:transparent}
+  body{overscroll-behavior-y:contain}
+  .no-sb::-webkit-scrollbar{display:none}
+  .no-sb{-ms-overflow-style:none;scrollbar-width:none}
+  input,select,textarea{font-family:inherit}
+  #splash{transition:opacity .45s ease, visibility .45s}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  .spin{animation:spinSlow 1.1s linear infinite}
+  @keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+  .bar{animation:bar 1.2s ease-in-out infinite}
+  .slide{transition:opacity .25s ease}
+  @media print{
+    body{background:#fff!important;color:#000!important}
+    .no-print{display:none!important}
+    #pdfSheet{display:block!important;position:static!important}
+    @page{margin:14mm}
+  }
+</style>
+</head>
+<body class="bg-slate-100 dark:bg-ink text-slate-900 dark:text-slate-100 font-sans antialiased">
+
+<!-- SPLASH -->
+<div id="splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-900 text-white">
+  <div class="pop flex flex-col items-center">
+    <div class="relative w-28 h-28">
+      <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-2xl">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#0f766e"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="30" width="100" height="68" rx="16" fill="url(#g1)" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+        <path d="M10 46a16 16 0 0 1 16-16h68a16 16 0 0 1 16 16v6H10z" fill="#ffffff" fill-opacity=".16"/>
+        <rect x="70" y="56" width="42" height="28" rx="12" fill="#fbbf24"/>
+        <circle cx="86" cy="70" r="6" fill="#b45309"/>
+        <path d="M34 12l14 26h-9l-6-12-6 12h-9z" fill="#fbbf24"/>
+      </svg>
+    </div>
+    <h1 class="mt-6 text-4xl font-extrabold tracking-tight">Dompetku</h1>
+    <p id="splashTag" class="mt-2 text-emerald-100/90 text-sm tracking-wide">Catat. Kendalikan. Berkembang.</p>
+    <div class="mt-8 w-40 h-1.5 rounded-full bg-white/25 overflow-hidden">
+      <div class="bar h-full w-1/3 rounded-full bg-gold"></div>
+    </div>
+  </div>
+  <div class="absolute bottom-7 text-center">
+    <p class="text-xs text-emerald-100/70 tracking-widest uppercase">Loading</p>
+    <p class="mt-1 text-base font-semibold text-white">App by: Ardy Rizky</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 no-print backdrop-blur-xl bg-white/85 dark:bg-ink/85 border-b border-slate-200/70 dark:border-white/10">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 grid place-items-center shadow-md shrink-0">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-gold" fill="currentColor"><path d="M21 7H5a2 2 0 0 1 0-4h13a1 1 0 0 1 1 1v1h1.5A1.5 1.5 0 0 1 22 6.5v11A3.5 3.5 0 0 1 18.5 21H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3h0v5h16z"/></svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400" id="hdrLbl">Dompetku</p>
+        <p class="text-lg font-extrabold leading-tight truncate" id="hdrTitle">Pencatatan</p>
+      </div>
+      <button id="btnSettings" onclick="openSettings()" aria-label="Pengaturan"
+        class="w-11 h-11 rounded-xl grid place-items-center bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 active:scale-95 transition">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="stage" class="max-w-3xl mx-auto px-4 pb-28 pt-4 no-print">
+
+    <!-- SLIDE 1 : RECORD -->
+    <section id="slide1" class="slide space-y-4">
+      <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white shadow-xl shadow-emerald-900/20">
+        <p class="text-xs uppercase tracking-widest text-emerald-100/80" id="lblSaldo">Saldo Saat Ini</p>
+        <p id="saldoBig" class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">Rp 0</p>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2">
+            <p class="text-[11px] uppercase tracking-wider text-emerald-50/80" id="lblIn">Pemasukan</p>
+            <p id="sumIn" class="font-bold text-gold tabular-nums text-sm mt-0.5">Rp 0</p>
+          </div>
+          <div class="rounded-xl bg-white/15 backdrop-blur px-3 py-2">
+            <p class="text-[11px] uppercase tracking-wider text-emerald-50/80" id="lblOut">Pengeluaran</p>
+            <p id="sumOut" class="font-bold text-rose-200 tabular-nums text-sm mt-0.5">Rp 0</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="txForm" class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 shadow-sm space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-white/10">
+          <button type="button" id="typeIncome" onclick="setType('income')"
+            class="h-11 rounded-lg font-bold text-sm transition active:scale-95">Pemasukan</button>
+          <button type="button" id="typeExpense" onclick="setType('expense')"
+            class="h-11 rounded-lg font-bold text-sm transition active:scale-95">Pengeluaran</button>
+        </div>
+
+        <div>
+          <label for="amount" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblAmount">Nominal</label>
+          <div class="relative">
+            <span id="currBadge" class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400 font-extrabold text-lg pointer-events-none">Rp</span>
+            <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0"
+              class="w-full h-14 pl-14 pr-4 rounded-xl text-2xl font-extrabold tabular-nums bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 focus:border-emerald-500 focus:ring-0 outline-none transition">
+          </div>
+          <p id="amountErr" class="hidden mt-1.5 text-xs font-semibold text-rose-500"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="category" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblCat">Kategori</label>
+            <select id="category" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 focus:border-emerald-500 outline-none font-semibold text-sm"></select>
+          </div>
+          <div>
+            <label for="date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblDate">Tanggal</label>
+            <input type="date" id="date" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 focus:border-emerald-500 outline-none font-semibold text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label for="note" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblNote">Catatan</label>
+          <input id="note" type="text" maxlength="80" placeholder="—" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 focus:border-emerald-500 outline-none text-sm">
+        </div>
+
+        <div class="flex gap-2">
+          <button type="submit" id="btnSave" class="flex-1 h-13 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold shadow-lg shadow-emerald-600/25 active:scale-[.98] transition">Simpan Transaksi</button>
+          <button type="button" id="btnCancelEdit" onclick="cancelEdit()" class="hidden px-4 rounded-xl bg-slate-200 dark:bg-white/15 font-bold text-sm active:scale-95">Batal</button>
+        </div>
+      </form>
+
+      <div class="flex items-center justify-between px-1 pt-1">
+        <h2 class="font-extrabold text-base" id="lblHistory">Riwayat Transaksi</h2>
+        <span id="txCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">0</span>
+      </div>
+      <div id="txList" class="space-y-2"></div>
+    </section>
+
+    <!-- SLIDE 2 : REPORTS -->
+    <section id="slide2" class="slide hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-white/10">
+          <button type="button" id="rpMonthly" onclick="setPeriod('monthly')" class="h-11 rounded-lg font-bold text-sm transition active:scale-95">Bulanan</button>
+          <button type="button" id="rpYearly" onclick="setPeriod('yearly')" class="h-11 rounded-lg font-bold text-sm transition active:scale-95">Tahunan</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="repMonth" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblMonth">Bulan</label>
+            <input type="month" id="repMonth" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 outline-none font-semibold text-sm">
+          </div>
+          <div>
+            <label for="repYear" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="lblYear">Tahun</label>
+            <select id="repYear" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 outline-none font-semibold text-sm"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3 shadow-sm">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="repLblIn">Masuk</p>
+          <p id="repIn" class="mt-1 font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums text-sm">0</p>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3 shadow-sm">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="repLblOut">Keluar</p>
+          <p id="repOut" class="mt-1 font-extrabold text-rose-500 tabular-nums text-sm">0</p>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3 shadow-sm">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="repLblNet">Net</p>
+          <p id="repNet" class="mt-1 font-extrabold tabular-nums text-sm">0</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 shadow-sm">
+        <h3 class="font-extrabold text-sm mb-2" id="lblChart1">Arus Kas</h3>
+        <div class="h-56 relative"><canvas id="chartFlow"></canvas></div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 shadow-sm">
+        <h3 class="font-extrabold text-sm mb-2" id="lblChart2">Pengeluaran per Kategori</h3>
+        <div class="h-64 relative"><canvas id="chartCat"></canvas>
+          <p id="emptyCat" class="hidden absolute inset-0 grid place-items-center text-center text-sm font-semibold text-slate-400 dark:text-slate-500 px-6 pointer-events-none"></p>
+        </div>
+      </div>
+
+      <button onclick="exportPDF()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-900 font-extrabold shadow-lg shadow-amber-500/25 active:scale-[.98] transition flex items-center justify-center gap-2">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+        <span id="lblPDF">Ekspor PDF & Kirim Email</span>
+      </button>
+    </section>
+
+    <!-- SLIDE 3 : SUPPORT -->
+    <section id="slide3" class="slide hidden space-y-4">
+      <div class="rounded-2xl p-6 bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 text-slate-900 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-slate-900/10 grid place-items-center mb-3">
+          <svg viewBox="0 0 24 24" class="w-8 h-8" fill="currentColor"><path d="M12 21s-7.5-4.6-9.4-9A5.4 5.4 0 0 1 12 6.7 5.4 5.4 0 0 1 21.4 12c-1.9 4.4-9.4 9-9.4 9z"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold leading-tight" id="supTitle">Dukung Pengembangan Dompetku</h2>
+        <p class="mt-2 text-sm font-medium text-slate-800/80" id="supDesc">Aplikasi ini dikembangkan secara mandiri. Dukungan Anda membantu pengembangan fitur baru, perbaikan bug, dan pembaruan rutin.</p>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-5 shadow-sm">
+        <h3 class="font-extrabold text-base" id="supDonate">Cara Berdonasi</h3>
+        <div class="mt-3 space-y-2.5 text-sm">
+          <div class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/10">
+            <span class="font-semibold text-slate-500 dark:text-slate-400" id="supBank">Bank / E-Wallet</span>
+            <span class="font-extrabold tabular-nums">Ardy Rizky</span>
+          </div>
+          <div class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/10">
+            <span class="font-semibold text-slate-500 dark:text-slate-400" id="supInsta">Instagram</span>
+            <span class="font-extrabold text-emerald-600 dark:text-emerald-400">@ar.biesch</span>
+          </div>
+          <div class="flex justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/10">
+            <span class="font-semibold text-slate-500 dark:text-slate-400" id="supEmail">Email</span>
+            <span class="font-extrabold text-emerald-600 dark:text-emerald-400 break-all">ardirizky.biesch@gmail.com</span>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400" id="supNote">Pembayaran dilakukan langsung di luar aplikasi. Dompetku tidak menyimpan data pembayaran Anda.</p>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-5 shadow-sm">
+        <h3 class="font-extrabold text-base" id="supCollab">Kerja Sama & Endorse</h3>
+        <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400" id="supCollabDesc">Untuk kolaborasi, endorse, atau pembuatan aplikasi serupa, hubungi kami.</p>
+        <div class="mt-4 grid gap-2.5">
+          <a href="mailto:ardirizky.biesch@gmail.com?subject=Dompetku%20-%20Kerja%20Sama"
+             class="h-12 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold grid place-items-center active:scale-[.98] transition shadow-lg shadow-emerald-600/25" id="supBtnEmail">Kirim Email</a>
+          <a href="mailto:ardirizky.biesch@gmail.com?subject=Dompetku%20-%20Endorse"
+             class="h-12 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold grid place-items-center active:scale-[.98] transition" id="supBtnEndorse">Ajukan Endorse</a>
+          <a href="https://instagram.com/ar.biesch" target="_blank" rel="noopener"
+             class="h-12 rounded-xl border-2 border-slate-200 dark:border-white/15 font-extrabold grid place-items-center active:scale-[.98] transition" id="supBtnInsta">Buka Instagram @ar.biesch</a>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 pb-2">Dompetku · App by: Ardy Rizky</p>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 no-print backdrop-blur-xl bg-white/90 dark:bg-ink/90 border-t border-slate-200/70 dark:border-white/10">
+    <div class="max-w-3xl mx-auto px-3 h-[68px] grid grid-cols-3 gap-1">
+      <button onclick="goSlide(0)" data-nav="0" class="flex flex-col items-center justify-center gap-1 rounded-xl font-bold text-[11px] active:scale-95 transition">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="nav0">Catat</span>
+      </button>
+      <button onclick="goSlide(1)" data-nav="1" class="flex flex-col items-center justify-center gap-1 rounded-xl font-bold text-[11px] active:scale-95 transition">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+        <span id="nav1">Laporan</span>
+      </button>
+      <button onclick="goSlide(2)" data-nav="2" class="flex flex-col items-center justify-center gap-1 rounded-xl font-bold text-[11px] active:scale-95 transition">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.4-9A5.4 5.4 0 0 1 12 6.7 5.4 5.4 0 0 1 21.4 12c-1.9 4.4-9.4 9-9.4 9z"/></svg>
+        <span id="nav2">Dukungan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SETTINGS SHEET -->
+  <div id="settingsOverlay" class="hidden fixed inset-0 z-50 no-print">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeSettings()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-h-[88vh] overflow-y-auto no-sb rounded-t-3xl bg-white dark:bg-slate-900 shadow-2xl">
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 pt-4 pb-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <h2 class="text-lg font-extrabold" id="setTitle">Pengaturan</h2>
+        <button onclick="closeSettings()" class="w-10 h-10 rounded-xl grid place-items-center bg-slate-100 dark:bg-white/10 active:scale-95" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div>
+          <label for="setLang" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="setLangLbl">Bahasa</label>
+          <select id="setLang" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 outline-none font-semibold text-sm"></select>
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="setLangHint">Mengganti bahasa otomatis menyesuaikan mata uang & format tanggal.</p>
+        </div>
+        <div>
+          <label for="setCurr" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="setCurrLbl">Mata Uang</label>
+          <select id="setCurr" class="w-full h-12 px-3 rounded-xl bg-slate-50 dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 outline-none font-semibold text-sm"></select>
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="setCurrHint">Override manual: hanya mengubah simbol & format tampilan, bukan konversi kurs.</p>
+          <button onclick="resetCurrency()" class="mt-2 text-xs font-bold text-emerald-600 dark:text-emerald-400" id="setCurrReset">Kembalikan ke default bahasa</button>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5" id="setThemeLbl">Tema</p>
+          <div class="grid grid-cols-3 gap-2" id="themeGroup"></div>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-white/10 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm" id="setRemLbl">Pengingat Harian</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400" id="setRemSub">Notifikasi lokal terjadwal</p>
+            </div>
+            <button id="remToggle" onclick="toggleReminder()" role="switch" class="w-14 h-8 rounded-full bg-slate-300 dark:bg-white/20 relative transition shrink-0">
+              <span id="remKnob" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform"></span>
+            </button>
+          </div>
+          <div class="mt-3 flex items-center gap-3">
+            <input type="time" id="remTime" class="flex-1 h-11 px-3 rounded-lg bg-white dark:bg-white/10 border-2 border-slate-200 dark:border-white/15 outline-none font-semibold text-sm">
+            <button onclick="askNotif()" class="h-11 px-4 rounded-lg bg-emerald-500 text-white font-bold text-sm active:scale-95" id="remPerm">Izinkan</button>
+          </div>
+          <p id="remStatus" class="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <div class="rounded-xl bg-slate-50 dark:bg-white/10 p-4 flex items-start justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm" id="setAna">Analitik Penggunaan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="setAnaSub">Statistik wilayah agregat untuk perbaikan aplikasi.</p>
+          </div>
+          <button id="anaToggle" onclick="toggleAnalytics()" role="switch" class="w-14 h-8 rounded-full bg-slate-300 dark:bg-white/20 relative transition shrink-0">
+            <span id="anaKnob" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform"></span>
+          </button>
+        </div>
+        <button onclick="resetAll()" class="w-full h-12 rounded-xl border-2 border-rose-200 dark:border-rose-500/30 text-rose-500 font-extrabold text-sm active:scale-[.98]" id="setReset">Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY GATE -->
+  <div id="privacyGate" class="hidden fixed inset-0 z-[60] no-print">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white dark:bg-slate-900 p-6 pb-8 shadow-2xl max-w-3xl mx-auto">
+      <h2 class="text-xl font-extrabold" id="pvTitle">Privasi & Analitik</h2>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed" id="pvBody">Dompetku menyimpan seluruh data transaksi hanya di perangkat Anda. Dengan persetujuan ini, kami mengumpulkan statistik penggunaan agregat (wilayah, versi aplikasi) untuk meningkatkan kualitas aplikasi. Anda dapat menolak tanpa kehilangan fitur apa pun.</p>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <button onclick="setConsent(false)" class="h-12 rounded-xl bg-slate-200 dark:bg-white/15 font-extrabold text-sm active:scale-95" id="pvNo">Tolak</button>
+        <button onclick="setConsent(true)" class="h-12 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm active:scale-95 shadow-lg shadow-emerald-600/25" id="pvYes">Setujui</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF SHEET -->
+  <div id="pdfSheet" class="hidden bg-white text-black p-6 text-[12px] leading-snug"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- i18n ---------- */
+const I18N={
+ id:{tag:'Catat. Kendalikan. Berkembang.',title:'Pencatatan',saldo:'Saldo Saat Ini',in:'Pemasukan',out:'Pengeluaran',amount:'Nominal',cat:'Kategori',date:'Tanggal',note:'Catatan',save:'Simpan Transaksi',upd:'Perbarui Transaksi',cancel:'Batal',history:'Riwayat Transaksi',empty:'Belum ada transaksi. Mulai catat keuangan Anda.',rec:'Laporan',rep:'Laporan',monthly:'Bulanan',yearly:'Tahunan',month:'Bulan',year:'Tahun',min:'Masuk',mout:'Keluar',net:'Net',flow:'Arus Kas',byCat:'Pengeluaran per Kategori',emptyCat:'Belum ada pengeluaran pada periode ini.',pdf:'Ekspor PDF & Kirim Email',sup:'Dukungan',supT:'Dukung Pengembangan Dompetku',supD:'Aplikasi ini dikembangkan secara mandiri. Dukungan Anda membantu pengembangan fitur baru, perbaikan bug, dan pembaruan rutin.',donate:'Cara Berdonasi',bank:'Bank / E-Wallet',insta:'Instagram',email:'Email',supNote:'Pembayaran dilakukan langsung di luar aplikasi. Dompetku tidak menyimpan data pembayaran Anda.',collab:'Kerja Sama & Endorse',collabD:'Untuk kolaborasi, endorse, atau pembuatan aplikasi serupa, hubungi kami.',btnEmail:'Kirim Email',btnEnd:'Ajukan Endorse',btnInsta:'Buka Instagram @ar.biesch',set:'Pengaturan',lang:'Bahasa',langHint:'Mengganti bahasa otomatis menyesuaikan mata uang & format tanggal.',curr:'Mata Uang',currHint:'Override manual: hanya mengubah simbol & format tampilan, bukan konversi kurs.',currReset:'Kembalikan ke default bahasa',theme:'Tema',light:'Terang',dark:'Gelap',auto:'Otomatis',rem:'Pengingat Harian',remSub:'Notifikasi lokal terjadwal',allow:'Izinkan',reset:'Hapus Semua Data',pvT:'Privasi & Analitik',pvB:'Dompetku menyimpan seluruh data transaksi hanya di perangkat Anda. Dengan persetujuan ini, kami mengumpulkan statistik penggunaan agregat (wilayah, versi aplikasi) untuk meningkatkan kualitas aplikasi. Anda dapat menolak tanpa kehilangan fitur apa pun.',pvNo:'Tolak',pvYes:'Setujui',errAmt:'Masukkan nominal lebih dari 0.',errAmt2:'Nominal tidak valid.',errBig:'Nominal terlalu besar.',navCatat:'Catat',navRep:'Laporan',navSup:'Dukungan',catLabel:'Kategori',allT:'Total',noTx:'Tidak ada transaksi',period:'Periode',exported:'Dibuat oleh Dompetku',edit:'Edit',del:'Hapus',confirmDel:'Hapus transaksi ini?',remOn:'Pengingat aktif setiap hari pukul',remOff:'Pengingat nonaktif',notifOk:'Izin notifikasi diberikan.',notifNo:'Izin notifikasi tidak tersedia.'},
+ en:{tag:'Track. Control. Grow.',title:'Record',saldo:'Current Balance',in:'Income',out:'Expense',amount:'Amount',cat:'Category',date:'Date',note:'Note',save:'Save Transaction',upd:'Update Transaction',cancel:'Cancel',history:'Transaction History',empty:'No transactions yet. Start tracking your finances.',rep:'Reports',monthly:'Monthly',yearly:'Yearly',month:'Month',year:'Year',min:'In',mout:'Out',net:'Net',flow:'Cash Flow',byCat:'Expenses by Category',emptyCat:'No expenses in this period yet.',pdf:'Export PDF & Send Email',sup:'Support',supT:'Support Dompetku Development',supD:'This app is independently developed. Your support funds new features, bug fixes, and regular updates.',donate:'How to Donate',bank:'Bank / E-Wallet',insta:'Instagram',email:'Email',supNote:'Payments are made outside the app. Dompetku never stores your payment data.',collab:'Partnership & Endorsement',collabD:'For collaboration, endorsement, or a similar app build, contact us.',btnEmail:'Send Email',btnEnd:'Request Endorsement',btnInsta:'Open Instagram @ar.biesch',set:'Settings',lang:'Language',langHint:'Changing language automatically adjusts currency & date format.',curr:'Currency',currHint:'Manual override: changes only display symbol & format, not exchange rates.',currReset:'Reset to language default',theme:'Theme',light:'Light',dark:'Dark',auto:'Automatic',rem:'Daily Reminder',remSub:'Scheduled local notification',allow:'Allow',reset:'Delete All Data',pvT:'Privacy & Analytics',pvB:'Dompetku stores all transaction data on your device only. With your consent, we collect aggregate usage statistics (region, app version) to improve the app. You may decline without losing any feature.',pvNo:'Decline',pvYes:'Agree',errAmt:'Enter an amount greater than 0.',errAmt2:'Invalid amount.',errBig:'Amount is too large.',navCatat:'Record',navRep:'Reports',navSup:'Support',catLabel:'Category',allT:'Total',noTx:'No transactions',period:'Period',exported:'Generated by Dompetku',edit:'Edit',del:'Delete',confirmDel:'Delete this transaction?',remOn:'Reminder active daily at',remOff:'Reminder inactive',notifOk:'Notification permission granted.',notifNo:'Notification permission unavailable.'},
+ ja:{tag:'記録。管理。成長。',title:'記録',saldo:'現在の残高',in:'収入',out:'支出',amount:'金額',cat:'カテゴリ',date:'日付',note:'メモ',save:'取引を保存',upd:'取引を更新',cancel:'キャンセル',history:'取引履歴',empty:'取引がありません。記録を始めましょう。',rep:'レポート',monthly:'月次',yearly:'年次',month:'月',year:'年',min:'収入',mout:'支出',net:'純額',flow:'キャッシュフロー',byCat:'カテゴリ別支出',emptyCat:'この期間の支出はありません。',pdf:'PDF出力 & メール送信',sup:'サポート',supT:'Dompetku の開発を支援',supD:'このアプリは個人開発です。皆様の支援が新機能の開発と改善に役立ちます。',donate:'寄付方法',bank:'銀行 / 電子マネー',insta:'Instagram',email:'メール',supNote:'お支払いはアプリ外で行います。Dompetku は支払い情報を保存しません。',collab:'提携 & エンドース',collabD:'協業・エンドース・アプリ開発のご依頼はお問い合わせください。',btnEmail:'メールを送る',btnEnd:'エンドースを依頼',btnInsta:'Instagram @ar.biesch を開く',set:'設定',lang:'言語',langHint:'言語を変更すると通貨と日付形式が自動で調整されます。',curr:'通貨',currHint:'手動上書き：表示記号と形式のみ変更し、為替換算は行いません。',currReset:'言語の既定に戻す',theme:'テーマ',light:'ライト',dark:'ダーク',auto:'自動',rem:'毎日のリマインダー',remSub:'ローカル通知をスケジュール',allow:'許可',reset:'全データを削除',pvT:'プライバシーと分析',pvB:'Dompetku は取引データを端末内にのみ保存します。同意いただいた場合、利用統計（地域・バージョン）を取得して改善に役立てます。拒否しても機能は制限されません。',pvNo:'拒否',pvYes:'同意',errAmt:'0 より大きい金額を入力してください。',errAmt2:'金額が無効です。',errBig:'金額が大きすぎます。',navCatat:'記録',navRep:'レポート',navSup:'サポート',catLabel:'カテゴリ',allT:'合計',noTx:'取引なし',period:'期間',exported:'Dompetku により生成',edit:'編集',del:'削除',confirmDel:'この取引を削除しますか？',remOn:'リマインダー有効・毎日',remOff:'リマインダー無効',notifOk:'通知の許可が与えられました。',notifNo:'通知の許可が利用できません。'},
+ de:{tag:'Erfassen. Kontrollieren. Wachsen.',title:'Erfassung',saldo:'Aktueller Saldo',in:'Einnahmen',out:'Ausgaben',amount:'Betrag',cat:'Kategorie',date:'Datum',note:'Notiz',save:'Transaktion speichern',upd:'Transaktion aktualisieren',cancel:'Abbrechen',history:'Transaktionsverlauf',empty:'Noch keine Transaktionen.',rep:'Berichte',monthly:'Monatlich',yearly:'Jährlich',month:'Monat',year:'Jahr',min:'Ein',mout:'Aus',net:'Netto',flow:'Cashflow',byCat:'Ausgaben nach Kategorie',emptyCat:'Keine Ausgaben in diesem Zeitraum.',pdf:'PDF exportieren & E-Mail senden',sup:'Unterstützung',supT:'Unterstützen Sie Dompetku',supD:'Diese App wird unabhängig entwickelt. Ihre Unterstützung finanziert neue Funktionen und Updates.',donate:'Spenden',bank:'Bank / E-Wallet',insta:'Instagram',email:'E-Mail',supNote:'Zahlungen erfolgen außerhalb der App. Dompetku speichert keine Zahlungsdaten.',collab:'Partnerschaft & Endorsement',collabD:'Für Kooperationen oder Endorsement kontaktieren Sie uns.',btnEmail:'E-Mail senden',btnEnd:'Endorsement anfragen',btnInsta:'Instagram @ar.biesch öffnen',set:'Einstellungen',lang:'Sprache',langHint:'Sprachwechsel passt Währung und Datumsformat automatisch an.',curr:'Währung',currHint:'Manuelle Überschreibung: ändert nur Symbol und Format, keine Umrechnung.',currReset:'Auf Sprachstandard zurücksetzen',theme:'Design',light:'Hell',dark:'Dunkel',auto:'Automatisch',rem:'Tägliche Erinnerung',remSub:'Geplante lokale Benachrichtigung',allow:'Erlauben',reset:'Alle Daten löschen',pvT:'Datenschutz & Analyse',pvB:'Dompetku speichert alle Daten nur auf Ihrem Gerät. Mit Ihrer Zustimmung erfassen wir aggregierte Nutzungsstatistiken zur Verbesserung der App. Sie können ablehnen.',pvNo:'Ablehnen',pvYes:'Zustimmen',errAmt:'Bitte einen Betrag größer als 0 eingeben.',errAmt2:'Ungültiger Betrag.',errBig:'Betrag zu groß.',navCatat:'Erfassen',navRep:'Berichte',navSup:'Support',catLabel:'Kategorie',allT:'Gesamt',noTx:'Keine Transaktionen',period:'Zeitraum',exported:'Erstellt von Dompetku',edit:'Bearbeiten',del:'Löschen',confirmDel:'Diese Transaktion löschen?',remOn:'Erinnerung täglich aktiv um',remOff:'Erinnerung inaktiv',notifOk:'Benachrichtigung erlaubt.',notifNo:'Benachrichtigung nicht verfügbar.'},
+ fr:{tag:'Suivre. Maîtriser. Grandir.',title:'Saisie',saldo:'Solde Actuel',in:'Revenus',out:'Dépenses',amount:'Montant',cat:'Catégorie',date:'Date',note:'Note',save:'Enregistrer',upd:'Mettre à jour',cancel:'Annuler',history:'Historique',empty:'Aucune transaction.',rep:'Rapports',monthly:'Mensuel',yearly:'Annuel',month:'Mois',year:'Année',min:'Entrées',mout:'Sorties',net:'Net',flow:'Flux de trésorerie',byCat:'Dépenses par catégorie',emptyCat:'Aucune dépense sur cette période.',pdf:'Exporter PDF & envoyer',sup:'Soutien',supT:'Soutenir Dompetku',supD:'Cette application est développée de façon indépendante. Votre soutien finance les nouveautés et corrections.',donate:'Faire un don',bank:'Banque / Portefeuille',insta:'Instagram',email:'E-mail',supNote:'Les paiements se font hors application. Dompetku ne stocke aucune donnée de paiement.',collab:'Partenariat & Endorsement',collabD:'Pour toute collaboration ou demande d’endorsement, contactez-nous.',btnEmail:'Envoyer un e-mail',btnEnd:'Demander un endorsement',btnInsta:'Ouvrir Instagram @ar.biesch',set:'Paramètres',lang:'Langue',langHint:'Changer de langue ajuste automatiquement la devise et le format de date.',curr:'Devise',currHint:'Modification manuelle : change le symbole et le format, sans conversion.',currReset:'Revenir au défaut de la langue',theme:'Thème',light:'Clair',dark:'Sombre',auto:'Automatique',rem:'Rappel quotidien',remSub:'Notification locale planifiée',allow:'Autoriser',reset:'Supprimer toutes les données',pvT:'Confidentialité & Analytique',pvB:'Dompetku conserve toutes vos données uniquement sur votre appareil. Avec votre accord, nous collectons des statistiques agrégées pour améliorer l’application. Vous pouvez refuser.',pvNo:'Refuser',pvYes:'Accepter',errAmt:'Saisissez un montant supérieur à 0.',errAmt2:'Montant invalide.',errBig:'Montant trop élevé.',navCatat:'Saisie',navRep:'Rapports',navSup:'Soutien',catLabel:'Catégorie',allT:'Total',noTx:'Aucune transaction',period:'Période',exported:'Généré par Dompetku',edit:'Modifier',del:'Supprimer',confirmDel:'Supprimer cette transaction ?',remOn:'Rappel actif tous les jours à',remOff:'Rappel inactif',notifOk:'Autorisation accordée.',notifNo:'Autorisation indisponible.'},
+ es:{tag:'Registra. Controla. Crece.',title:'Registro',saldo:'Saldo Actual',in:'Ingresos',out:'Gastos',amount:'Importe',cat:'Categoría',date:'Fecha',note:'Nota',save:'Guardar transacción',upd:'Actualizar transacción',cancel:'Cancelar',history:'Historial',empty:'Aún no hay transacciones.',rep:'Informes',monthly:'Mensual',yearly:'Anual',month:'Mes',year:'Año',min:'Ing.',mout:'Gasto',net:'Neto',flow:'Flujo de caja',byCat:'Gastos por categoría',emptyCat:'Sin gastos en este período.',pdf:'Exportar PDF y enviar',sup:'Soporte',supT:'Apoya el desarrollo de Dompetku',supD:'Esta app se desarrolla de forma independiente. Tu apoyo financia nuevas funciones y mejoras.',donate:'Cómo donar',bank:'Banco / Billetera',insta:'Instagram',email:'Email',supNote:'Los pagos se hacen fuera de la app. Dompetku no guarda datos de pago.',collab:'Colaboración y Endorse',collabD:'Para colaboraciones o endorsements, contáctanos.',btnEmail:'Enviar email',btnEnd:'Solicitar endorsement',btnInsta:'Abrir Instagram @ar.biesch',set:'Ajustes',lang:'Idioma',langHint:'Cambiar idioma ajusta moneda y formato de fecha automáticamente.',curr:'Moneda',currHint:'Cambio manual: solo símbolo y formato, sin conversión de tasa.',currReset:'Restablecer al predeterminado',theme:'Tema',light:'Claro',dark:'Oscuro',auto:'Automático',rem:'Recordatorio diario',remSub:'Notificación local programada',allow:'Permitir',reset:'Borrar todos los datos',pvT:'Privacidad y Analítica',pvB:'Dompetku guarda todos los datos solo en tu dispositivo. Con tu permiso recopilamos estadísticas agregadas para mejorar la app. Puedes rechazar.',pvNo:'Rechazar',pvYes:'Aceptar',errAmt:'Ingresa un importe mayor a 0.',errAmt2:'Importe inválido.',errBig:'Importe demasiado grande.',navCatat:'Registro',navRep:'Informes',navSup:'Soporte',catLabel:'Categoría',allT:'Total',noTx:'Sin transacciones',period:'Período',exported:'Generado por Dompetku',edit:'Editar',del:'Eliminar',confirmDel:'¿Eliminar esta transacción?',remOn:'Recordatorio activo a las',remOff:'Recordatorio inactivo',notifOk:'Permiso concedido.',notifNo:'Permiso no disponible.'},
+ 'pt-BR':{tag:'Registre. Controle. Cresça.',title:'Registro',saldo:'Saldo Atual',in:'Receitas',out:'Despesas',amount:'Valor',cat:'Categoria',date:'Data',note:'Nota',save:'Salvar transação',upd:'Atualizar transação',cancel:'Cancelar',history:'Histórico',empty:'Nenhuma transação ainda.',rep:'Relatórios',monthly:'Mensal',yearly:'Anual',month:'Mês',year:'Ano',min:'Entrada',mout:'Saída',net:'Líquido',flow:'Fluxo de caixa',byCat:'Despesas por categoria',emptyCat:'Sem despesas no período.',pdf:'Exportar PDF e enviar',sup:'Suporte',supT:'Apoie o Dompetku',supD:'Este app é desenvolvido de forma independente. Seu apoio financia novas funções e correções.',donate:'Como doar',bank:'Banco / Carteira',insta:'Instagram',email:'Email',supNote:'Pagamentos são feitos fora do app. O Dompetku não armazena dados de pagamento.',collab:'Parceria e Endorse',collabD:'Para parcerias ou endorsements, fale conosco.',btnEmail:'Enviar email',btnEnd:'Solicitar endorsement',btnInsta:'Abrir Instagram @ar.biesch',set:'Configurações',lang:'Idioma',langHint:'Trocar o idioma ajusta moeda e formato de data automaticamente.',curr:'Moeda',currHint:'Substituição manual: apenas símbolo e formato, sem conversão.',currReset:'Restaurar padrão do idioma',theme:'Tema',light:'Claro',dark:'Escuro',auto:'Automático',rem:'Lembrete diário',remSub:'Notificação local agendada',allow:'Permitir',reset:'Apagar todos os dados',pvT:'Privacidade e Analytics',pvB:'O Dompetku guarda todos os dados apenas no seu dispositivo. Com sua permissão coletamos estatísticas agregadas para melhorar o app.',pvNo:'Recusar',pvYes:'Aceitar',errAmt:'Informe um valor maior que 0.',errAmt2:'Valor inválido.',errBig:'Valor muito grande.',navCatat:'Registro',navRep:'Relatórios',navSup:'Suporte',catLabel:'Categoria',allT:'Total',noTx:'Sem transações',period:'Período',exported:'Gerado por Dompetku',edit:'Editar',del:'Excluir',confirmDel:'Excluir esta transação?',remOn:'Lembrete ativo diariamente às',remOff:'Lembrete inativo',notifOk:'Permissão concedida.',notifNo:'Permissão indisponível.'}
+};
+
+const LANGS=[
+ {code:'id',name:'Bahasa Indonesia',cur:'IDR',locale:'id-ID',dec:0},
+ {code:'en',name:'English (US)',cur:'USD',locale:'en-US',dec:2},
+ {code:'ja',name:'日本語 (Japanese)',cur:'JPY',locale:'ja-JP',dec:0},
+ {code:'de',name:'Deutsch (German)',cur:'EUR',locale:'de-DE',dec:2},
+ {code:'fr',name:'Français (French)',cur:'EUR',locale:'fr-FR',dec:2},
+ {code:'es',name:'Español (Spanish)',cur:'EUR',locale:'es-ES',dec:2},
+ {code:'pt-BR',name:'Português (Brasil)',cur:'BRL',locale:'pt-BR',dec:2}
+];
+
+const CURRENCIES=[
+ {code:'IDR',sym:'Rp',locale:'id-ID',dec:0},
+ {code:'USD',sym:'$',locale:'en-US',dec:2},
+ {code:'JPY',sym:'¥',locale:'ja-JP',dec:0},
+ {code:'EUR',sym:'€',locale:'de-DE',dec:2},
+ {code:'GBP',sym:'£',locale:'en-GB',dec:2},
+ {code:'SGD',sym:'S$',locale:'en-SG',dec:2},
+ {code:'MYR',sym:'RM',locale:'ms-MY',dec:2},
+ {code:'CNY',sym:'¥',locale:'zh-CN',dec:2},
+ {code:'AUD',sym:'A$',locale:'en-AU',dec:2},
+ {code:'BRL',sym:'R$',locale:'pt-BR',dec:2},
+ {code:'INR',sym:'₹',locale:'hi-IN',dec:2},
+ {code:'SAR',sym:'﷼',locale:'ar-SA',dec:2},
+ {code:'KRW',sym:'₩',locale:'ko-KR',dec:0},
+ {code:'THB',sym:'฿',locale:'th-TH',dec:2},
+ {code:'CHF',sym:'Fr',locale:'de-CH',dec:2},
+ {code:'CAD',sym:'C$',locale:'en-CA',dec:2},
+ {code:'HKD',sym:'HK$',locale:'zh-HK',dec:2},
+ {code:'NZD',sym:'NZ$',locale:'en-NZ',dec:2},
+ {code:'PHP',sym:'₱',locale:'en-PH',dec:2},
+ {code:'VND',sym:'₫',locale:'vi-VN',dec:0},
+ {code:'TRY',sym:'₺',locale:'tr-TR',dec:2},
+ {code:'RUB',sym:'₽',locale:'ru-RU',dec:2},
+ {code:'ZAR',sym:'R',locale:'en-ZA',dec:2},
+ {code:'AED',sym:'د.إ',locale:'ar-AE',dec:2},
+ {code:'MXN',sym:'$',locale:'es-MX',dec:2},
+ {code:'PLN',sym:'zł',locale:'pl-PL',dec:2}
+];
+
+const CATS={
+ income:{id:[{k:'salary',n:'Gaji'},{k:'bonus',n:'Bonus'},{k:'invest',n:'Investasi'},{k:'gift',n:'Hadiah'},{k:'other_i',n:'Lainnya'}],
+        en:[{k:'salary',n:'Salary'},{k:'bonus',n:'Bonus'},{k:'invest',n:'Investment'},{k:'gift',n:'Gift'},{k:'other_i',n:'Other'}],
+        ja:[{k:'salary',n:'給与'},{k:'bonus',n:'ボーナス'},{k:'invest',n:'投資'},{k:'gift',n:'贈り物'},{k:'other_i',n:'その他'}],
+        de:[{k:'salary',n:'Gehalt'},{k:'bonus',n:'Bonus'},{k:'invest',n:'Investition'},{k:'gift',n:'Geschenk'},{k:'other_i',n:'Sonstiges'}],
+        fr:[{k:'salary',n:'Salaire'},{k:'bonus',n:'Prime'},{k:'invest',n:'Investissement'},{k:'gift',n:'Cadeau'},{k:'other_i',n:'Autre'}],
+        es:[{k:'salary',n:'Salario'},{k:'bonus',n:'Bono'},{k:'invest',n:'Inversión'},{k:'gift',n:'Regalo'},{k:'other_i',n:'Otro'}],
+        'pt-BR':[{k:'salary',n:'Salário'},{k:'bonus',n:'Bônus'},{k:'invest',n:'Investimento'},{k:'gift',n:'Presente'},{k:'other_i',n:'Outro'}]},
+ expense:{id:[{k:'food',n:'Makanan'},{k:'transport',n:'Transportasi'},{k:'bill',n:'Tagihan'},{k:'shop',n:'Belanja'},{k:'health',n:'Kesehatan'},{k:'fun',n:'Hiburan'},{k:'other_e',n:'Lainnya'}],
+        en:[{k:'food',n:'Food'},{k:'transport',n:'Transport'},{k:'bill',n:'Bills'},{k:'shop',n:'Shopping'},{k:'health',n:'Health'},{k:'fun',n:'Entertainment'},{k:'other_e',n:'Other'}],
+        ja:[{k:'food',n:'食費'},{k:'transport',n:'交通'},{k:'bill',n:'請求'},{k:'shop',n:'買い物'},{k:'health',n:'医療'},{k:'fun',n:'娯楽'},{k:'other_e',n:'その他'}],
+        de:[{k:'food',n:'Essen'},{k:'transport',n:'Transport'},{k:'bill',n:'Rechnungen'},{k:'shop',n:'Einkauf'},{k:'health',n:'Gesundheit'},{k:'fun',n:'Unterhaltung'},{k:'other_e',n:'Sonstiges'}],
+        fr:[{k:'food',n:'Nourriture'},{k:'transport',n:'Transport'},{k:'bill',n:'Factures'},{k:'shop',n:'Achats'},{k:'health',n:'Santé'},{k:'fun',n:'Loisirs'},{k:'other_e',n:'Autre'}],
+        es:[{k:'food',n:'Comida'},{k:'transport',n:'Transporte'},{k:'bill',n:'Facturas'},{k:'shop',n:'Compras'},{k:'health',n:'Salud'},{k:'fun',n:'Ocio'},{k:'other_e',n:'Otros'}],
+        'pt-BR':[{k:'food',n:'Alimentação'},{k:'transport',n:'Transporte'},{k:'bill',n:'Contas'},{k:'shop',n:'Compras'},{k:'health',n:'Saúde'},{k:'fun',n:'Lazer'},{k:'other_e',n:'Outros'}]}
+};
+
+/* ---------- STATE (memory only, no localStorage) ---------- */
+const S={
+ lang:'id', currency:null, theme:'auto', slide:0, type:'income',
+ transactions:[], editId:null,
+ period:'monthly', repMonth:'', repYear:0,
+ reminder:{on:false,time:'20:00'}, timer:null,
+ consent:null, analytics:false,
+ charts:{}
+};
+let uid=1;
+const TXS=S.transactions;
+
+function langMeta(){return LANGS.find(l=>l.code===S.lang)||LANGS[0];}
+function curMeta(){
+  if(S.currency) return CURRENCIES.find(c=>c.code===S.currency)||CURRENCIES[0];
+  return CURRENCIES.find(c=>c.code===langMeta().cur)||CURRENCIES[0];
+}
+function T(k){
+  const d=I18N[S.lang]||I18N.en; const v=d[k];
+  if(v!==undefined) return typeof v==='function'?v():(v==null?'':v);
+  const e=I18N.en[k];
+  return e!==undefined?e:k;
+}
+function fmt(minor,withSymbol=true){
+  const cm=curMeta();
+  const loc=cm.locale, dec=cm.dec;
+  const n=minor/Math.pow(10,dec);
+  try{
+    const nf=new Intl.NumberFormat(loc,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    return withSymbol?(cm.sym+' '+nf.format(n)):nf.format(n);
+  }catch(e){
+    const s=n.toFixed(dec);
+    return withSymbol?(cm.sym+' '+s):s;
+  }
+}
+function fmtDate(iso){
+  const d=new Date(iso);
+  const loc=langMeta().locale;
+  try{ return new Intl.DateTimeFormat(loc,{year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
+  catch(e){ return iso.slice(0,10); }
+}
+function fmtDateLong(iso){
+  const d=new Date(iso); const loc=langMeta().locale;
+  try{ return new Intl.DateTimeFormat(loc,{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(d); }
+  catch(e){ return iso.slice(0,10); }
+}
+function monthName(y,m){
+  const d=new Date(Date.UTC(y,m,1));
+  try{ return new Intl.DateTimeFormat(langMeta().locale,{month:'long',year:'numeric',timeZone:'UTC'}).format(d); }
+  catch(e){ return y+'-'+(m+1); }
+}
+function todayISO(){
+  const d=new Date();
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);
+}
+function toDateInput(iso){
+  const d=new Date(iso); const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function fromDateInput(v){
+  if(!v) return null;
+  const p=v.split('-').map(Number);
+  if(p.length!==3||!p[0]||!p[1]||!p[2]) return null;
+  const d=new Date(p[0],p[1]-1,p[2]);
+  if(d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]) return null;
+  return Date.UTC(p[0],p[1]-1,p[2],12,0,0);
+}
+
+/* ---------- THEME ---------- */
+const mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function applyTheme(){
+  let dark;
+  if(S.theme==='dark') dark=true;
+  else if(S.theme==='light') dark=false;
+  else dark = mq? mq.matches : false;
+  document.documentElement.classList.toggle('dark',dark);
+  renderCharts();
+}
+if(mq && mq.addEventListener) mq.addEventListener('change',()=>{if(S.theme==='auto')applyTheme();});
+
+/* ---------- RENDER TEXT ---------- */
+function setEl(id,txt){const e=document.getElementById(id); if(e) e.textContent=txt;}
+function applyTexts(){
+  const d=I18N[S.lang]||I18N.en;
+  setEl('splashTag',d.tag);
+  setEl('hdrTitle',(S.slide===0?T('title'):S.slide===1?T('rep'):T('sup')));
+  setEl('lblSaldo',T('saldo'));
+  setEl('lblIn',T('in'));
+  setEl('lblOut',T('out'));
+  setEl('lblAmount',T('amount'));
+  setEl('lblCat',T('cat'));
+  setEl('lblDate',T('date'));
+  setEl('lblNote',T('note'));
+  setEl('btnSave',S.editId?T('upd'):T('save'));
+  setEl('lblHistory',T('history'));
+  setEl('rpMonthly',T('monthly'));
+  setEl('rpYearly',T('yearly'));
+  setEl('lblMonth',T('month'));
+  setEl('lblYear',T('year'));
+  setEl('repLblIn',T('min'));
+  setEl('repLblOut',T('mout'));
+  setEl('repLblNet',T('net'));
+  setEl('lblChart1',T('flow'));
+  setEl('lblChart2',T('byCat'));
+  setEl('lblPDF',T('pdf'));
+  setEl('supTitle',T('supT'));
+  setEl('supDesc',T('supD'));
+  setEl('supDonate',T('donate'));
+  setEl('supBank',T('bank'));
+  setEl('supInsta',T('insta'));
+  setEl('supEmail',T('email'));
+  setEl('supNote',T('supNote'));
+  setEl('supCollab',T('collab'));
+  setEl('supCollabDesc',T('collabD'));
+  setEl('supBtnEmail',T('btnEmail'));
+  setEl('supBtnEndorse',T('btnEnd'));
+  setEl('supBtnInsta',T('btnInsta'));
+  setEl('setTitle',T('set'));
+  setEl('setLangLbl',T('lang'));
+  setEl('setLangHint',T('langHint'));
+  setEl('setCurrLbl',T('curr'));
+  setEl('setCurrHint',T('currHint'));
+  setEl('setCurrReset',T('currReset'));
+  setEl('setThemeLbl',T('theme'));
+  setEl('setRemLbl',T('rem'));
+  setEl('setRemSub',T('remSub'));
+  setEl('remPerm',T('allow'));
+  setEl('setAna',T('pvT'));
+  setEl('setAnaSub',T('pvB').slice(0,80)+'…');
+  setEl('setReset',T('reset'));
+  setEl('pvTitle',T('pvT'));
+  setEl('pvBody',T('pvB'));
+  setEl('pvNo',T('pvNo'));
+  setEl('pvYes',T('pvYes'));
+  setEl('nav0',T('navCatat'));
+  setEl('nav1',T('navRep'));
+  setEl('nav2',T('navSup'));
+  setEl('typeIncome',T('in'));
+  setEl('typeExpense',T('out'));
+  setEl('btnCancelEdit',T('cancel'));
+  setEl('currBadge',curMeta().sym);
+  setEl('hdrLbl',langMeta().name);
+  setEl('remStatus', S.reminder.on ? (T('remOn')+' '+S.reminder.time) : T('remOff'));
+  setEl('amountErr','');
+  document.getElementById('amountErr').classList.add('hidden');
+
+  const tg=document.getElementById('themeGroup');
+  if(tg){
+    tg.innerHTML='';
+    [['light','light'],['dark','dark'],['auto','auto']].forEach(([k,key])=>{
+      const b=document.createElement('button');
+      b.type='button'; b.textContent=T(key);
+      b.className='h-11 rounded-xl font-bold text-sm transition active:scale-95 '+(S.theme===k?'bg-emerald-500 text-white shadow-lg shadow-emerald-600/25':'bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20');
+      b.onclick=()=>{S.theme=k;applyTheme();applyTexts();};
+      tg.appendChild(b);
+    });
+  }
+  renderCategoryOptions();
+  renderHistory();
+  renderTotals();
+  renderReport();
+}
+
+/* ---------- CATEGORY ---------- */
+function catList(type){
+  const c=CATS[type]||CATS.expense;
+  return c[S.lang]||c.id;
+}
+function renderCategoryOptions(){
+  const sel=document.getElementById('category');
+  if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML='';
+  catList(S.type).forEach(c=>{
+    const o=document.createElement('option'); o.value=c.k; o.textContent=c.n; sel.appendChild(o);
+  });
+  if(cur && [...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+function setType(t){
+  S.type=t;
+  const inc=document.getElementById('typeIncome'), exp=document.getElementById('typeExpense');
+  inc.className='h-11 rounded-lg font-bold text-sm transition active:scale-95 '+(t==='income'?'bg-emerald-500 text-white shadow-md':'text-slate-500 dark:text-slate-300');
+  exp.className='h-11 rounded-lg font-bold text-sm transition active:scale-95 '+(t==='expense'?'bg-rose-500 text-white shadow-md':'text-slate-500 dark:text-slate-300');
+  renderCategoryOptions();
+}
+
+/* ---------- AMOUNT PARSING ---------- */
+function parseAmount(str){
+  if(!str) return {ok:false,msg:T('errAmt')};
+  let s=String(str).trim().replace(/\s/g,'');
+  const cm=curMeta();
+  const lastComma=s.lastIndexOf(','), lastDot=s.lastIndexOf('.');
+  if(cm.dec===0){
+    s=s.replace(/[.,]/g,'');
+  } else {
+    if(lastComma>lastDot){ s=s.replace(/\./g,'').replace(',','.'); }
+    else { s=s.replace(/,/g,''); }
+  }
+  if(!/^\d+(\.\d+)?$/.test(s)) return {ok:false,msg:T('errAmt2')};
+  const f=parseFloat(s);
+  if(!isFinite(f)||f<=0) return {ok:false,msg:T('errAmt')};
+  const minor=Math.round(f*Math.pow(10,cm.dec));
+  if(minor<=0) return {ok:false,msg:T('errAmt')};
+  if(minor>9e13) return {ok:false,msg:T('errBig')};
+  return {ok:true,minor:minor};
+}
+function amountToInput(minor){
+  const dec=curMeta().dec;
+  const v=minor/Math.pow(10,dec);
+  return dec===0? String(Math.round(v)) : String(v);
+}
+
+/* ---------- CRUD ---------- */
+function saveTx(ev){
+  if(ev && ev.preventDefault) ev.preventDefault();
+  const errEl=document.getElementById('amountErr');
+  const amt=parseAmount(document.getElementById('amount').value);
+  if(!amt.ok){
+    errEl.textContent=amt.msg; errEl.classList.remove('hidden');
+    document.getElementById('amount').focus(); return;
+  }
+  errEl.classList.add('hidden');
+  const dIso=fromDateInput(document.getElementById('date').value);
+  const date = dIso===null ? todayISO() : dIso;
+  const cat=document.getElementById('category').value || catList(S.type)[0].k;
+  const note=document.getElementById('note').value.trim();
+
+  if(S.editId){
+    const t=TXS.find(x=>x.id===S.editId);
+    if(t){ t.type=S.type; t.amount=amt.minor; t.category=cat; t.date=date; t.note=note; }
+    S.editId=null;
+  } else {
+    TXS.push({id:uid++,type:S.type,amount:amt.minor,category:cat,date:date,note:note,createdAt:new Date().toISOString()});
+  }
+  document.getElementById('amount').value='';
+  document.getElementById('note').value='';
+  document.getElementById('btnCancelEdit').classList.add('hidden');
+  document.getElementById('btnSave').textContent=T('save');
+  refreshAll();
+}
+
+function editTx(id){
+  const t=TXS.find(x=>x.id===id); if(!t) return;
+  S.editId=id; setType(t.type);
+  document.getElementById('amount').value=amountToInput(t.amount);
+  document.getElementById('date').value=toDateInput(t.date);
+  document.getElementById('note').value=t.note||'';
+  document.getElementById('category').value=t.category;
+  document.getElementById('btnSave').textContent=T('upd');
+  document.getElementById('btnCancelEdit').classList.remove('hidden');
+  goSlide(0);
+  try{ document.getElementById('amount').focus(); }catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cancelEdit(){
+  S.editId=null;
+  document.getElementById('amount').value='';
+  document.getElementById('note').value='';
+  document.getElementById('amountErr').classList.add('hidden');
+  document.getElementById('btnCancelEdit').classList.add('hidden');
+  document.getElementById('btnSave').textContent=T('save');
+}
+
+function delTx(id){
+  const i=TXS.findIndex(x=>x.id===id);
+  if(i<0) return;
+  if(S.editId===id) cancelEdit();
+  TXS.splice(i,1);
+  refreshAll();
+}
+
+/* ---------- TOTALS ---------- */
+function totals(){
+  let inc=0,out=0;
+  for(const t of TXS){ if(t.type==='income') inc+=t.amount; else out+=t.amount; }
+  return {inc,out,net:inc-out};
+}
+function renderTotals(){
+  const t=totals();
+  setEl('saldoBig',fmt(t.net));
+  setEl('sumIn',fmt(t.inc));
+  setEl('sumOut',fmt(t.out));
+}
+
+/* ---------- HISTORY ---------- */
+function catName(tx){
+  const c=CATS[tx.type]||CATS.expense;
+  const list=c[S.lang]||c.id;
+  const f=list.find(x=>x.k===tx.category);
+  if(f) return f.n;
+  const fb=(c.en||[]).find(x=>x.k===tx.category);
+  if(fb) return fb.n;
+  const fi=(c.id||[]).find(x=>x.k===tx.category);
+  return fi?fi.n:tx.category;
+}
+function renderHistory(){
+  const box=document.getElementById('txList');
+  const cnt=document.getElementById('txCount');
+  if(cnt) cnt.textContent=String(TXS.length);
+  if(!box) return;
+  box.innerHTML='';
+  if(!TXS.length){
+    const p=document.createElement('div');
+    p.className='rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/15 p-8 text-center text-sm font-semibold text-slate-400 dark:text-slate-500';
+    p.textContent=T('empty');
+    box.appendChild(p); return;
+  }
+  const sorted=TXS.slice().sort((a,b)=> (b.date-a.date) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  for(const t of sorted){
+    const row=document.createElement('div');
+    row.className='rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3 flex items-center gap-3 shadow-sm';
+    const isIn=t.type==='income';
+    const badge=document.createElement('div');
+    badge.className='w-11 h-11 rounded-xl grid place-items-center font-extrabold text-lg shrink-0 '+(isIn?'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400':'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400');
+    badge.textContent=isIn?'↓':'↑';
+    row.appendChild(badge);
+
+    const mid=document.createElement('div'); mid.className='flex-1 min-w-0';
+    const l1=document.createElement('p'); l1.className='font-bold text-sm truncate';
+    l1.textContent=catName(t)+(t.note?(' · '+t.note):'');
+    const l2=document.createElement('p'); l2.className='text-xs text-slate-500 dark:text-slate-400';
+    l2.textContent=fmtDateLong(t.date);
+    mid.appendChild(l1); mid.appendChild(l2); row.appendChild(mid);
+
+    const right=document.createElement('div'); right.className='text-right shrink-0';
+    const amtEl=document.createElement('p');
+    amtEl.className='font-extrabold tabular-nums text-sm '+(isIn?'text-emerald-600 dark:text-emerald-400':'text-rose-500');
+    amtEl.textContent=(isIn?'+':'−')+fmt(t.amount);
+    right.appendChild(amtEl);
+
+    const acts=document.createElement('div'); acts.className='flex gap-1 justify-end mt-1';
+    const eb=document.createElement('button'); eb.type='button'; eb.textContent=T('edit');
+    eb.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 active:scale-95';
+    eb.onclick=()=>editTx(t.id);
+    const db=document.createElement('button'); db.type='button'; db.textContent=T('del');
+    db.className='text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300 active:scale-95';
+    db.onclick=()=>delTx(t.id);
+    acts.appendChild(eb); acts.appendChild(db); right.appendChild(acts);
+
+    row.appendChild(right);
+    box.appendChild(row);
+  }
+}
+
+/* ---------- REPORT ---------- */
+function renderYearOptions(){
+  const sel=document.getElementById('repYear');
+  if(!sel) return;
+  const cur=S.repYear;
+  sel.innerHTML='';
+  const years=new Set();
+  const nowY=new Date().getFullYear();
+  years.add(nowY);
+  TXS.forEach(t=>years.add(new Date(t.date).getFullYear()));
+  [...years].sort((a,b)=>b-a).forEach(y=>{
+    const o=document.createElement('option'); o.value=String(y); o.textContent=String(y); sel.appendChild(o);
+  });
+  if(cur && [...sel.options].some(o=>+o.value===cur)) sel.value=String(cur);
+  else { S.repYear=+sel.value||nowY; sel.value=String(S.repYear); }
+}
+function setPeriod(p){
+  S.period=p;
+  const pm=document.getElementById('rpMonthly'), py=document.getElementById('rpYearly');
+  if(pm) pm.className='h-11 rounded-lg font-bold text-sm transition active:scale-95 '+(p==='monthly'?'bg-emerald-500 text-white shadow-md':'text-slate-500 dark:text-slate-300');
+  if(py) py.className='h-11 rounded-lg font-bold text-sm transition active:scale-95 '+(p==='yearly'?'bg-emerald-500 text-white shadow-md':'text-slate-500 dark:text-slate-300');
+  const m=document.getElementById('repMonth'), y=document.getElementById('repYear');
+  if(m){ m.classList.toggle('opacity-40',p==='yearly'); m.disabled=(p==='yearly'); }
+  if(y){ y.classList.toggle('opacity-40',p==='monthly'); y.disabled=(p==='monthly'); }
+  renderReport();
+  renderCharts();
+}
+function periodRange(){
+  if(S.period==='monthly'){
+    const parts=String(S.repMonth||'').split('-');
+    const y=+parts[0]||new Date().getFullYear();
+    const m=parts[1]? (+parts[1]-1) : new Date().getMonth();
+    const start=Date.UTC(y,m,1,0,0,0);
+    const end=Date.UTC(y,m+1,1,0,0,0);
+    return {y,m,start,end,label:monthName(y,m)};
+  }
+  const y=+S.repYear||new Date().getFullYear();
+  return {y,m:null,start:Date.UTC(y,0,1),end:Date.UTC(y+1,0,1),label:String(y)};
+}
+function inRange(t,r){ return t.date>=r.start && t.date<r.end; }
+function reportData(){
+  const r=periodRange();
+  let inc=0,out=0; const byCat={};
+  for(const t of TXS){
+    if(!inRange(t,r)) continue;
+    if(t.type==='income') inc+=t.amount;
+    else { out+=t.amount; byCat[t.category]=(byCat[t.category]||0)+t.amount; }
+  }
+  return {r,inc,out,net:inc-out,byCat,count:TXS.filter(t=>inRange(t,r)).length};
+}
+function renderReport(){
+  const d=reportData();
+  setEl('repIn',fmt(d.inc));
+  setEl('repOut',fmt(d.out));
+  const netEl=document.getElementById('repNet');
+  if(netEl){
+    netEl.textContent=fmt(d.net);
+    netEl.className='mt-1 font-extrabold tabular-nums text-sm '+(d.net>0?'text-emerald-600 dark:text-emerald-400':d.net<0?'text-rose-500':'text-slate-500 dark:text-slate-400');
+  }
+  const ec=document.getElementById('emptyCat');
+  if(ec){
+    const hasCat=Object.keys(d.byCat).length>0;
+    ec.textContent=T('emptyCat');
+    ec.classList.toggle('hidden',hasCat);
+  }
+  renderCharts();
+}
+
+/* ---------- CHARTS ---------- */
+function chartColors(){
+  const dark=document.documentElement.classList.contains('dark');
+  return {
+    grid: dark? 'rgba(255,255,255,.10)':'rgba(15,23,42,.08)',
+    tick: dark? '#94a3b8':'#64748b',
+    em:'#10b981', rose:'#f43f5e',
+    pal:['#10b981','#fbbf24','#3b82f6','#f43f5e','#8b5cf6','#06b6d4','#f97316','#84cc16']
+  };
+}
+function renderCharts(){
+  if(typeof Chart==='undefined') return;
+  const c=chartColors();
+  const d=reportData();
+
+  let labels=[], ins=[], outs=[];
+  if(S.period==='monthly'){
+    const y=d.r.y, m=d.r.m;
+    const days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    for(let i=1;i<=days;i++){ labels.push(String(i)); ins.push(0); outs.push(0); }
+    for(const t of TXS){
+      if(!inRange(t,d.r)) continue;
+      const day=new Date(t.date).getUTCDate();
+      if(day>=1&&day<=days){
+        if(t.type==='income') ins[day-1]+=t.amount; else outs[day-1]+=t.amount;
+      }
+    }
+  } else {
+    for(let i=0;i<12;i++) labels.push(monthName(d.r.y,i).split(' ')[0].slice(0,3));
+    ins=new Array(12).fill(0); outs=new Array(12).fill(0);
+    for(const t of TXS){
+      if(!inRange(t,d.r)) continue;
+      const mo=new Date(t.date).getUTCMonth();
+      if(t.type==='income') ins[mo]+=t.amount; else outs[mo]+=t.amount;
+    }
+  }
+
+  const ctx1=document.getElementById('chartFlow');
+  if(ctx1){
+    if(S.charts.flow){ try{S.charts.flow.destroy();}catch(e){} S.charts.flow=null; }
+    S.charts.flow=new Chart(ctx1,{type:'bar',data:{labels:labels,datasets:[
+      {label:T('in'),data:ins,backgroundColor:c.em,borderRadius:5,stack:'a'},
+      {label:T('out'),data:outs,backgroundColor:c.rose,borderRadius:5,stack:'a'}
+    ]},options:{
+      responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{color:c.tick,boxWidth:10,font:{size:11,weight:'700'}}},
+        tooltip:{callbacks:{label:(x)=>x.dataset.label+': '+fmt(x.parsed.y)}}
+      },
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{color:c.tick,maxRotation:0,autoSkip:true,maxTicksLimit:12,font:{size:10}}},
+        y:{stacked:true,grid:{color:c.grid},ticks:{color:c.tick,font:{size:10},callback:v=>fmt(v,false)}}
+      }
+    }});
+  }
+
+  const keys=Object.keys(d.byCat).sort((a,b)=>d.byCat[b]-d.byCat[a]).slice(0,8);
+  const ctx2=document.getElementById('chartCat');
+  if(ctx2){
+    if(S.charts.cat){ try{S.charts.cat.destroy();}catch(e){} S.charts.cat=null; }
+    const hasData=keys.length>0;
+    const catLabels=hasData? keys.map(k=>{
+      const f=(CATS.expense[S.lang]||CATS.expense.id).find(x=>x.k===k); return f?f.n:k;
+    }) : ['—'];
+    S.charts.cat=new Chart(ctx2,{type:'doughnut',data:{
+      labels:catLabels,
+      datasets:[{
+        data:hasData? keys.map(k=>d.byCat[k]) : [0],
+        backgroundColor:hasData? keys.map((_,i)=>c.pal[i%c.pal.length]) : ['rgba(148,163,184,.25)'],
+        borderWidth:0,hoverOffset:6
+      }]
+    },options:{
+      responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{
+        legend:{position:'bottom',labels:{color:c.tick,boxWidth:10,font:{size:11,weight:'700'},padding:10}},
+        tooltip:{callbacks:{label:x=>hasData? (x.label+': '+fmt(x.parsed)) : T('emptyCat')}}
+      }
+    }});
+  }
+}
+
+/* ---------- NAV ---------- */
+function goSlide(i){
+  if(i<0) i=0; if(i>2) i=2;
+  S.slide=i;
+  for(let k=0;k<3;k++){
+    const el=document.getElementById('slide'+(k+1));
+    if(!el) continue;
+    if(k===i) el.classList.remove('hidden'); else el.classList.add('hidden');
+    const nb=document.querySelector('[data-nav="'+k+'"]');
+    if(nb){
+      const on=(k===i);
+      nb.className='flex flex-col items-center justify-center gap-1 rounded-xl font-bold text-[11px] active:scale-95 transition '+(on?'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15':'text-slate-400 dark:text-slate-500');
+    }
+  }
+  setEl('hdrTitle',(i===0?T('title'):i===1?T('rep'):T('sup')));
+  if(i===1){ renderYearOptions(); renderReport(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- SETTINGS ---------- */
+function openSettings(){
+  document.getElementById('settingsOverlay').classList.remove('hidden');
+  syncSettingsUI();
+}
+function closeSettings(){
+  document.getElementById('settingsOverlay').classList.add('hidden');
+}
+function syncSettingsUI(){
+  const ls=document.getElementById('setLang');
+  if(ls) ls.value=S.lang;
+  const cs=document.getElementById('setCurr');
+  if(cs) cs.value=curMeta().code;
+  const rt=document.getElementById('remToggle'), rk=document.getElementById('remKnob');
+  if(rt) rt.className='w-14 h-8 rounded-full relative transition shrink-0 '+(S.reminder.on?'bg-emerald-500':'bg-slate-300 dark:bg-white/20');
+  if(rk) rk.style.transform=S.reminder.on?'translateX(24px)':'translateX(0)';
+  const tEl=document.getElementById('remTime');
+  if(tEl) tEl.value=S.reminder.time;
+  const at=document.getElementById('anaToggle'), ak=document.getElementById('anaKnob');
+  if(at) at.className='w-14 h-8 rounded-full relative transition shrink-0 '+(S.analytics?'bg-emerald-500':'bg-slate-300 dark:bg-white/20');
+  if(ak) ak.style.transform=S.analytics?'translateX(24px)':'translateX(0)';
+  setEl('remStatus',S.reminder.on?(T('remOn')+' '+S.reminder.time):T('remOff'));
+}
+function resetCurrency(){
+  S.currency=null;
+  syncSettingsUI(); refreshAll();
+}
+function toggleReminder(){
+  S.reminder.on=!S.reminder.on;
+  scheduleReminder();
+  syncSettingsUI();
+  if(S.reminder.on) askNotif();
+}
+function askNotif(){
+  if(!('Notification' in window)){ setEl('remStatus',T('notifNo')); return; }
+  try{
+    if(Notification.permission==='granted'){ setEl('remStatus',T('notifOk')); return; }
+    if(Notification.permission==='denied'){ setEl('remStatus',T('notifNo')); return; }
+    Notification.requestPermission().then(p=>{
+      setEl('remStatus', p==='granted'?T('notifOk'):T('remOff'));
+    }).catch(()=>{ setEl('remStatus',T('notifNo')); });
+  }catch(e){ setEl('remStatus',T('notifNo')); }
+}
+function scheduleReminder(){
+  if(S.timer){ clearInterval(S.timer); S.timer=null; }
+  if(!S.reminder.on) return;
+  S.timer=setInterval(()=>{
+    const d=new Date();
+    const hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    if(hhmm===S.reminder.time){
+      notify();
+    }
+  },30000);
+}
+function notify(){
+  const body = (S.lang==='id')?'Jangan lupa catat pengeluaran hari ini.':(S.lang==='ja')?'今日の支出を記録しましょう。':'Remember to record today’s transactions.';
+  try{
+    if('Notification' in window && Notification.permission==='granted'){
+      new Notification('Dompetku',{body:body});
+    }
+  }catch(e){}
+}
+function toggleAnalytics(){
+  S.analytics=!S.analytics;
+  S.consent=S.analytics;
+  if(S.analytics){
+    const pv=document.getElementById('privacyGate');
+    if(pv) pv.classList.add('hidden');
+  }
+  syncSettingsUI();
+}
+function setConsent(v){
+  S.consent=v; S.analytics=!!v;
+  document.getElementById('privacyGate').classList.add('hidden');
+  syncSettingsUI();
+}
+function resetAll(){
+  TXS.length=0; uid=1; cancelEdit(); refreshAll();
+  closeSettings();
+}
+
+/* ---------- PDF EXPORT ---------- */
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function exportPDF(){
+  const d=reportData();
+  const rows=TXS.filter(t=>inRange(t,d.r)).sort((a,b)=>a.date-b.date);
+  const sheet=document.getElementById('pdfSheet');
+  let html='';
+  html+='<div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #059669;padding-bottom:10px;margin-bottom:14px">';
+  html+='<div style="width:38px;height:38px;border-radius:10px;background:#059669;color:#fbbf24;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px">D</div>';
+  html+='<div><div style="font-size:20px;font-weight:900">Dompetku</div><div style="font-size:10px;color:#64748b">'+escapeHtml(T('exported'))+' · App by: Ardy Rizky</div></div>';
+  html+='<div style="margin-left:auto;text-align:right;font-size:11px"><div><b>'+escapeHtml(T('period'))+':</b> '+escapeHtml(d.r.label)+'</div><div style="color:#64748b">'+escapeHtml(new Intl.DateTimeFormat(langMeta().locale,{dateStyle:'long'}).format(new Date()))+'</div></div>';
+  html+='</div>';
+  html+='<div style="display:flex;gap:8px;margin-bottom:14px">';
+  html+='<div style="flex:1;border:1px solid #e2e8f0;border-radius:8px;padding:8px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">'+escapeHtml(T('min'))+'</div><div style="font-weight:900;color:#059669">'+escapeHtml(fmt(d.inc))+'</div></div>';
+  html+='<div style="flex:1;border:1px solid #e2e8f0;border-radius:8px;padding:8px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">'+escapeHtml(T('mout'))+'</div><div style="font-weight:900;color:#e11d48">'+escapeHtml(fmt(d.out))+'</div></div>';
+  html+='<div style="flex:1;border:1px solid #e2e8f0;border-radius:8px;padding:8px"><div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700">'+escapeHtml(T('net'))+'</div><div style="font-weight:900">'+escapeHtml(fmt(d.net))+'</div></div>';
+  html+='</div>';
+  if(!rows.length){
+    html+='<p style="padding:20px;text-align:center;color:#64748b;border:1px dashed #cbd5e1;border-radius:8px">'+escapeHtml(T('empty'))+'</p>';
+  } else {
+    html+='<table style="width:100%;border-collapse:collapse;font-size:10.5px">';
+    html+='<thead><tr style="background:#f1f5f9">';
+    ['#',T('date'),T('cat'),T('note'),T('amount')].forEach((h,i)=>{
+      html+='<th style="text-align:'+(i===4?'right':'left')+';padding:6px 8px;border-bottom:2px solid #cbd5e1;font-weight:800;text-transform:uppercase;font-size:9px;color:#475569">'+escapeHtml(h)+'</th>';
+    });
+    html+='</tr></thead><tbody>';
+    rows.forEach((t,i)=>{
+      const isIn=t.type==='income';
+      html+='<tr style="background:'+(i%2?'#fafafa':'#fff')+'">';
+      html+='<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0">'+(i+1)+'</td>';
+      html+='<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap">'+escapeHtml(fmtDate(t.date))+'</td>';
+      html+='<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;font-weight:700">'+escapeHtml(catName(t))+'</td>';
+      html+='<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;color:#475569">'+(t.note?escapeHtml(t.note):'—')+'</td>';
+      html+='<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:800;color:'+(isIn?'#059669':'#e11d48')+'">'+(isIn?'+':'−')+escapeHtml(fmt(t.amount))+'</td>';
+      html+='</tr>';
+    });
+    html+='</tbody></table>';
+  }
+  html+='<p style="margin-top:16px;font-size:9px;color:#94a3b8;text-align:center">Dompetku · '+escapeHtml(T('exported'))+'</p>';
+  sheet.innerHTML=html;
+  sheet.classList.remove('hidden');
+
+  const subject='Dompetku — '+T('rep')+' '+d.r.label;
+  const bodyText='Dompetku Report\n'+T('period')+': '+d.r.label+'\n'+T('min')+': '+fmt(d.inc)+'\n'+T('mout')+': '+fmt(d.out)+'\n'+T('net')+': '+fmt(d.net)+'\n\n(Print/save the next screen as PDF, then attach it.)';
+  const mail='mailto:ardirizky.biesch@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(bodyText);
+  try{ window.print(); }catch(e){}
+  setTimeout(()=>{ try{sheet.classList.add('hidden');}catch(e){} },400);
+  try{ window.open(mail,'_blank'); }catch(e){}
+}
+
+/* ---------- REFRESH ---------- */
+function refreshAll(){
+  renderYearOptions();
+  renderTotals();
+  renderHistory();
+  renderReport();
+  applyTexts();
+  renderCharts();
+}
+
+/* ---------- INIT ---------- */
+function initSelects(){
+  const ls=document.getElementById('setLang');
+  if(ls){
+    ls.innerHTML='';
+    LANGS.forEach(l=>{const o=document.createElement('option');o.value=l.code;o.textContent=l.name;ls.appendChild(o);});
+    ls.value=S.lang;
+    ls.onchange=()=>{
+      S.lang=ls.value; S.currency=null;
+      document.documentElement.lang=S.lang;
+      syncSettingsUI(); refreshAll();
+    };
+  }
+  const cs=document.getElementById('setCurr');
+  if(cs){
+    cs.innerHTML='';
+    CURRENCIES.forEach(c=>{const o=document.createElement('option');o.value=c.code;o.textContent=c.code+' — '+c.sym;cs.appendChild(o);});
+    cs.value=curMeta().code;
+    cs.onchange=()=>{ S.currency=cs.value; syncSettingsUI(); refreshAll(); };
+  }
+  const rt=document.getElementById('remTime');
+  if(rt) rt.onchange=(e)=>{ S.reminder.time=e.target.value||'20:00'; scheduleReminder(); syncSettingsUI(); };
+
+  const now=new Date();
+  const rm=document.getElementById('repMonth');
+  if(rm){
+    rm.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    S.repMonth=rm.value;
+    rm.onchange=(e)=>{ S.repMonth=e.target.value; renderReport(); };
+  }
+  const ry=document.getElementById('repYear');
+  if(ry) ry.onchange=(e)=>{ S.repYear=+e.target.value; renderReport(); };
+
+  const dt=document.getElementById('date');
+  if(dt) dt.value=toDateInput(todayISO());
+
+  const form=document.getElementById('txForm');
+  if(form) form.addEventListener('submit',saveTx);
+
+  const amt=document.getElementById('amount');
+  if(amt) amt.addEventListener('input',()=>{ document.getElementById('amountErr').classList.add('hidden'); });
+}
+
+/* ---------- SWIPE ---------- */
+function initSwipe(){
+  const stage=document.getElementById('stage');
+  if(!stage) return;
+  let sx=0,sy=0,active=false;
+  stage.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1) return;
+    if(e.target.closest('input,select,textarea,button,a,canvas')){ active=false; return; }
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; active=true;
+  },{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(!active) return; active=false;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.8){
+      if(dx<0 && S.slide<2) goSlide(S.slide+1);
+      else if(dx>0 && S.slide>0) goSlide(S.slide-1);
+    }
+  },{passive:true});
+}
+
+/* ---------- KEYBOARD ---------- */
+function initKeys(){
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'){
+      const so=document.getElementById('settingsOverlay');
+      if(so && !so.classList.contains('hidden')){ closeSettings(); return; }
+      const pv=document.getElementById('privacyGate');
+      if(pv && !pv.classList.contains('hidden')){ setConsent(false); return; }
+    }
+  });
+}
+
+function boot(){
+  initSelects();
+  setType('income');
+  S.repYear=new Date().getFullYear();
+  setPeriod('monthly');
+  applyTheme();
+  applyTexts();
+  goSlide(0);
+  initSwipe();
+  initKeys();
+  syncSettingsUI();
+  document.getElementById('privacyGate').classList.remove('hidden');
+
+  // demo seed
+  const now=new Date();
+  const mk=(y,m,day)=>Date.UTC(y,m,day,12,0,0);
+  TXS.push({id:uid++,type:'income',amount:8000000,category:'salary',date:mk(now.getFullYear(),now.getMonth(),1),note:'',createdAt:new Date().toISOString()});
+  TXS.push({id:uid++,type:'expense',amount:125000,category:'food',date:mk(now.getFullYear(),now.getMonth(),2),note:'',createdAt:new Date().toISOString()});
+  TXS.push({id:uid++,type:'expense',amount:60000,category:'transport',date:mk(now.getFullYear(),now.getMonth(),3),note:'',createdAt:new Date().toISOString()});
+  refreshAll();
+
+  setTimeout(()=>{
+    const sp=document.getElementById('splash');
+    if(sp){ sp.style.opacity='0'; sp.style.visibility='hidden'; }
+    document.getElementById('app').classList.remove('hidden');
+    setTimeout(()=>{ if(sp) sp.style.display='none'; renderCharts(); },450);
+  },1500);
+}
+
+/* expose handlers used by inline onclick attributes */
+window.goSlide=goSlide;
+window.setType=setType;
+window.saveTx=saveTx;
+window.editTx=editTx;
+window.delTx=delTx;
+window.cancelEdit=cancelEdit;
+window.openSettings=openSettings;
+window.closeSettings=closeSettings;
+window.setPeriod=setPeriod;
+window.exportPDF=exportPDF;
+window.toggleReminder=toggleReminder;
+window.toggleAnalytics=toggleAnalytics;
+window.setConsent=setConsent;
+window.resetAll=resetAll;
+window.askNotif=askNotif;
+window.resetCurrency=resetCurrency;
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"aa3f2c25bacb400b8250215ae36a494f","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
