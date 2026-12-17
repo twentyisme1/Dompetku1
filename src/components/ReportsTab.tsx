@@ -18,7 +18,7 @@ interface ReportsTabProps {
   currencySymbol?: string;
   locale?: string;
   decimals?: number;
-  onPrint?: () =&gt; void;
+  ​onPrint?: () => void;
 }
 
 const ReportsTab: React.FC&lt;ReportsTabProps&gt; = ({
